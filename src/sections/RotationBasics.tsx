@@ -138,7 +138,7 @@ export default function RotationBasics({ view }: { view: CourtViewMode }) {
           these limits so that everyone is already close to where they want to end up.
         </p>
 
-        <p className="hint">Hover or tap a player to see their role.</p>
+        <p className="hint">Hover or tap a player to see their role. Tab to one and use the arrow keys to move them.</p>
         <Legend />
       </div>
     </section>

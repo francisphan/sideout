@@ -42,6 +42,10 @@ export default function Court({
     const ctm = svg.getScreenCTM()
     if (!ctm) return null
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse())
+    return { x: p.x, y: p.y }
+  }
+
+  function clampPos(p: Pos): Pos {
     return {
       x: clamp(p.x, VB.minX + R, VB.minX + VB.width - R),
       y: clamp(p.y, 0.3, COURT.depth + BOTTOM_PAD - R),
@@ -54,6 +58,7 @@ export default function Court({
     onSelect,
     selectedId,
     toCourt,
+    clampPos,
   })
   const activeId = dragId ?? hoverId ?? selectedId ?? null
   const active = players.find((p) => p.id === activeId) ?? null
@@ -178,7 +183,7 @@ export default function Court({
               tabIndex={0}
               role="button"
               aria-label={`${p.tooltip.title}. ${p.tooltip.body}`}
-              {...handlersFor(p.id)}
+              {...handlersFor(p.id, p.pos)}
             >
               <circle r={R + 0.14} className="player-halo" />
               <circle r={R} fill={p.fill} stroke={p.stroke ?? '#15202B'} strokeWidth={0.07} />

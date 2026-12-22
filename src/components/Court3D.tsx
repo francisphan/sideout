@@ -182,11 +182,13 @@ export default function Court3D({
     const ctm = svg.getScreenCTM()
     if (!ctm) return null
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse())
-    const floor = unproject(p.x, p.y)
-    if (!floor) return null
+    return unproject(p.x, p.y)
+  }
+
+  function clampPos(p: Pos): Pos {
     return {
-      x: clamp(floor.x, SCENE.xMin + 0.4, SCENE.xMax - 0.4),
-      y: clamp(floor.y, 0.3, SCENE.yMax - 0.4),
+      x: clamp(p.x, SCENE.xMin + 0.4, SCENE.xMax - 0.4),
+      y: clamp(p.y, 0.3, SCENE.yMax - 0.4),
     }
   }
 
@@ -196,6 +198,7 @@ export default function Court3D({
     onSelect,
     selectedId,
     toCourt,
+    clampPos,
   })
   const activeId = dragId ?? hoverId ?? selectedId ?? null
   const active = players.find((p) => p.id === activeId) ?? null
@@ -254,7 +257,7 @@ export default function Court3D({
     return {
       y: p.pos.y,
       key: p.id,
-      node: <Player3D p={p} className={className} handlers={handlersFor(p.id)} />,
+      node: <Player3D p={p} className={className} handlers={handlersFor(p.id, p.pos)} />,
     }
   })
   if (ball) items.push({ y: ball.y, key: 'ball', node: <Ball3D ball={ball} /> })
