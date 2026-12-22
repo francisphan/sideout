@@ -8,15 +8,34 @@ interface Options {
   selectedId?: string | null
   /** Converts a pointer event to court coordinates, or null if off the floor. */
   toCourt: (e: PointerEvent<SVGGElement>) => Pos | null
+  /** Keeps a dragged player on the visible floor. */
+  clampPos: (pos: Pos) => Pos
 }
 
-/** Hover, focus, tap-to-pin and drag handling shared by both court views. */
-export function usePlayerInteraction({ draggable, onDrag, onSelect, selectedId, toCourt }: Options) {
+/** How far one arrow key press moves a player (m). */
+const KEY_STEP = 0.3
+
+const ARROWS: Record<string, Pos> = {
+  ArrowLeft: { x: -KEY_STEP, y: 0 },
+  ArrowRight: { x: KEY_STEP, y: 0 },
+  ArrowUp: { x: 0, y: -KEY_STEP },
+  ArrowDown: { x: 0, y: KEY_STEP },
+}
+
+/** Hover, focus, tap-to-pin, drag and arrow-key handling shared by both court views. */
+export function usePlayerInteraction({
+  draggable,
+  onDrag,
+  onSelect,
+  selectedId,
+  toCourt,
+  clampPos,
+}: Options) {
   const [hoverId, setHoverId] = useState<string | null>(null)
   const [dragId, setDragId] = useState<string | null>(null)
   const movedRef = useRef(false)
 
-  function handlersFor(id: string) {
+  function handlersFor(id: string, at: Pos) {
     const endDrag = (e: PointerEvent<SVGGElement>) => {
       if (dragId === null) return
       e.currentTarget.releasePointerCapture(e.pointerId)
@@ -36,7 +55,7 @@ export function usePlayerInteraction({ draggable, onDrag, onSelect, selectedId, 
         const pos = toCourt(e)
         if (pos) {
           movedRef.current = true
-          onDrag?.(id, pos)
+          onDrag?.(id, clampPos(pos))
         }
       },
       onPointerUp: endDrag,
@@ -55,6 +74,11 @@ export function usePlayerInteraction({ draggable, onDrag, onSelect, selectedId, 
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           onSelect?.(selectedId === id ? null : id)
+        }
+        const step = ARROWS[e.key]
+        if (draggable && step && !e.altKey && !e.ctrlKey && !e.metaKey) {
+          e.preventDefault()
+          onDrag?.(id, clampPos({ x: at.x + step.x, y: at.y + step.y }))
         }
       },
     }
